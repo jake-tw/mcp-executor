@@ -1,0 +1,238 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #f5f5f5;
+}
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-sider {
+  border-right: 1px solid #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-sider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.server-switcher {
+  padding: 16px 16px 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.sidebar-heading {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.env-heading {
+  margin-top: 12px;
+}
+
+.server-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 8px 0;
+}
+
+.tool-search {
+  margin: 0 8px 8px;
+  width: auto;
+}
+
+.tool-menu {
+  flex: 1;
+  overflow-y: auto;
+  border-inline-end: none !important;
+  background: transparent;
+}
+
+.tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 210px;
+}
+
+.tool-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-tag {
+  font-size: 11px;
+  line-height: 16px;
+  padding: 0 4px;
+  margin-inline-end: 0;
+}
+
+.sidebar-foot {
+  padding: 8px 16px;
+  border-top: 1px solid #f0f0f0;
+  font-size: 12px;
+}
+
+.sidebar-empty {
+  padding: 16px;
+}
+
+.app-content {
+  padding: 24px;
+  min-width: 0;
+}
+
+.query-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.tool-title {
+  margin: 0 0 4px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tool-desc {
+  margin: 8px 0 0 !important;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.query-card,
+.result-card {
+  margin-top: 16px;
+}
+
+.form-field {
+  margin-bottom: 16px !important;
+}
+
+.dynamic-form .ant-form-item-label {
+  padding-bottom: 2px !important;
+}
+
+.sql-editor {
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.sql-editor .cm-editor {
+  font-size: 13px;
+}
+
+.result-meta {
+  margin-bottom: 8px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.cell-null {
+  color: rgba(0, 0, 0, 0.35);
+  font-style: italic;
+}
+
+.cell-json {
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.result-scalar {
+  font-size: 20px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+
+.result-raw {
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+}
+
+.muted {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.hint {
+  font-size: 12px;
+  align-self: center;
+}
+
+.block-gap {
+  margin-top: 12px;
+}
+
+.center-pad {
+  padding: 48px;
+  display: flex;
+  justify-content: center;
+}
+
+.picker-bar {
+  margin-bottom: 4px;
+}
+
+.history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.history-params {
+  margin: 0 !important;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .app-sider {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+  }
+
+  .app-sider .ant-layout-sider-children {
+    height: auto;
+    position: static;
+  }
+
+  .app-content {
+    padding: 16px;
+  }
+}

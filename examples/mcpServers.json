@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "server1": {
+      "headers": { "Authorization": "Bearer ${MCP_TOKEN}" },
+      "envs": {
+        "local": "http://127.0.0.1:19500/mcp/query-tools"
+      }
+    },
+    "server2": {
+      "headers": { "Authorization": "Bearer ${MCP_TOKEN}" },
+      "envs": {
+        "local": "http://127.0.0.1:19501/mcp/query-tools"
+      }
+    }
+  }
+}
