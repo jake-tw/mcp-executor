@@ -57,19 +57,24 @@ export async function fetchServers(
         ? Object.fromEntries(Object.entries(entry.envs).map(([k, v]) => [k, expandVars(v)]))
         : undefined;
 
-      const firstEnvKey = envs ? Object.keys(envs)[0] : undefined;
+      const envKeys = envs ? Object.keys(envs) : [];
+      const firstEnvKey = envKeys[0];
+      // A stale localStorage selection (env renamed/removed in the config file)
+      // must not produce an empty URL; fall back to the first configured env.
+      const savedEnv = envSelections[name];
       const selectedEnv = envs
-        ? (envSelections[name] ?? firstEnvKey ?? '')
+        ? (savedEnv !== undefined && envKeys.includes(savedEnv) ? savedEnv : (firstEnvKey ?? ''))
         : undefined;
       const url = envs
         ? (envs[selectedEnv ?? ''] ?? '')
         : expandVars(entry.url ?? '');
+      const urlError = url && /^https?:\/\//i.test(url) ? undefined : `此 server 的 URL 無效（${url || '空值'}），請檢查 mcpServers.json`;
 
       const headers: Record<string, string> = {};
       for (const [k, v] of Object.entries(entry.headers ?? {})) headers[k] = expandVars(v);
 
       let yamlText = '';
-      let error: string | undefined;
+      let error: string | undefined = urlError;
       try {
         const res = await fetch(`/config/servers/${encodeURIComponent(name)}/tools.yaml`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -79,12 +84,10 @@ export async function fetchServers(
       }
 
       let parsed: ReturnType<typeof parseConfig> | undefined;
-      if (!error) {
-        try {
-          parsed = parseConfig(yamlText);
-        } catch (e) {
-          error = `YAML 解析失敗：${(e as Error).message}`;
-        }
+      try {
+        parsed = parseConfig(yamlText);
+      } catch (e) {
+        error = `${error ? `${error}；` : ''}YAML 解析失敗：${(e as Error).message}`;
       }
 
       return {

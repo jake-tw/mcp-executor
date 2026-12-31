@@ -21,6 +21,7 @@ export const REQUEST_TIMEOUT_MS = 30_000;
  * (`/m/<server>-<env>/...`) so each env gets its own Vite/Nginx proxy entry.
  */
 export function proxyUrl(server: Pick<ServerSnapshot, 'name' | 'url' | 'selectedEnv'>): string {
+  if (!server.url) throw new Error('MCP server URL 未設定（空值），請確認 mcpServers.json 設定正確');
   const path = new URL(server.url).pathname;
   const prefix = server.selectedEnv
     ? `${encodeURIComponent(server.name)}-${encodeURIComponent(server.selectedEnv)}`
@@ -41,6 +42,7 @@ export function describeMcpError(e: unknown): string {
   }
   if (code === 403 || /\b403\b|forbidden/i.test(message)) return '沒有權限存取此 MCP server（403）';
   if (code === 404 || /\b404\b/.test(message)) return '找不到 MCP 端點（404），請確認 server 網址與 proxy 設定';
+  if (/invalid url|url.*未設定|url.*空值/i.test(message)) return `設定錯誤：${message}`;
   if (/failed to fetch|networkerror|fetch failed|load failed/i.test(message)) {
     return '無法連線到 MCP server，請確認服務已啟動';
   }
