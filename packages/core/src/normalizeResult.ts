@@ -66,7 +66,24 @@ export function normalizeMcpResult(callResult: unknown): ResultModel {
   if ('structuredContent' in callResult && callResult.structuredContent !== undefined) {
     return classifyValue(callResult.structuredContent);
   }
-  if (content.length > 0) return classifyPayload(text);
+  if (content.length > 0) {
+    // When each content item carries an independent JSON payload (e.g. MCP
+    // Toolbox returning one item per table), parse them individually and
+    // treat the collection as rows/scalars rather than joining then parsing.
+    if (content.length > 1) {
+      const texts = content
+        .filter(isRecord)
+        .filter((c) => c.type === 'text' && typeof c.text === 'string')
+        .map((c) => c.text as string);
+      const items: unknown[] = [];
+      let allParsed = true;
+      for (const t of texts) {
+        try { items.push(JSON.parse(t)); } catch { allParsed = false; break; }
+      }
+      if (allParsed && items.length > 0) return classifyValue(items);
+    }
+    return classifyPayload(text);
+  }
   if ('result' in callResult) return classifyPayload(callResult.result);
   return classifyValue(callResult);
 }

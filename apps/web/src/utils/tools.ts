@@ -81,7 +81,7 @@ function tablesFromRows(rows: Record<string, unknown>[]): TableInfo[] {
   };
 
   for (const row of rows) {
-    let tableName = str(row.table_name) ?? str(row.TABLE_NAME) ?? str(row.table) ?? str(row.name);
+    let tableName = str(row.table_name) ?? str(row.TABLE_NAME) ?? str(row.table) ?? str(row.name) ?? str(row.object_name);
     // Fallback for MySQL `SHOW TABLES`, whose column name is the dynamic
     // `Tables_in_<dbname>` key none of the names above can match.
     if (!tableName) {
@@ -92,7 +92,24 @@ function tablesFromRows(rows: Record<string, unknown>[]): TableInfo[] {
     }
     if (tableName) {
       const info = get(tableName);
-      const cols = toColumns(row.columns ?? row.fields ?? row.cols);
+      // MCP Toolbox format: columns are in a double-serialised `object_details` string.
+      let rawCols: unknown = row.columns ?? row.fields ?? row.cols;
+      if (!Array.isArray(rawCols) && typeof row.object_details === 'string') {
+        try {
+          const d = JSON.parse(row.object_details) as { columns?: unknown[] };
+          if (Array.isArray(d.columns)) {
+            // Sort by ordinal_position so columns appear in DB-defined order.
+            rawCols = [...d.columns].sort((a, b) => {
+              const pos = (v: unknown) =>
+                v && typeof v === 'object' && !Array.isArray(v) && typeof (v as Record<string, unknown>).ordinal_position === 'number'
+                  ? ((v as Record<string, unknown>).ordinal_position as number)
+                  : Infinity;
+              return pos(a) - pos(b);
+            });
+          }
+        } catch { /* ignore malformed object_details */ }
+      }
+      const cols = toColumns(rawCols);
       for (const c of cols) {
         if (!info.columns.some((x) => x.name === c.name)) info.columns.push(c);
       }

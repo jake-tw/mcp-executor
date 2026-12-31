@@ -56,4 +56,30 @@ describe('normalizeMcpResult', () => {
     expect(normalizeMcpResult([{ a: 1 }])).toEqual({ kind: 'rows', columns: ['a'], rows: [{ a: 1 }] });
     expect(normalizeMcpResult('{"x":1}')).toEqual({ kind: 'kv', entries: [{ key: 'x', value: 1 }] });
   });
+
+  it('parses multiple content items as rows when each is a valid JSON object (MCP Toolbox per-table format)', () => {
+    const item = (name: string) => ({
+      type: 'text',
+      text: JSON.stringify({ object_name: name, object_details: '{}' }),
+    });
+    const result = normalizeMcpResult({ content: [item('users'), item('orders')] });
+    expect(result).toEqual({
+      kind: 'rows',
+      columns: ['object_name', 'object_details'],
+      rows: [
+        { object_name: 'users', object_details: '{}' },
+        { object_name: 'orders', object_details: '{}' },
+      ],
+    });
+  });
+
+  it('falls back to joined text when any content item is not valid JSON', () => {
+    const result = normalizeMcpResult({
+      content: [
+        { type: 'text', text: '{"a":1}' },
+        { type: 'text', text: 'not json' },
+      ],
+    });
+    expect(result).toEqual({ kind: 'raw', text: '{"a":1}\nnot json' });
+  });
 });

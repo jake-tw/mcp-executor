@@ -72,6 +72,31 @@ describe('extractTables', () => {
       { name: 'orders', columns: [] },
     ]);
   });
+
+  it('extracts from MCP Toolbox object_details format (double-serialised, ordinal_position sorted)', () => {
+    const details = JSON.stringify({
+      columns: [
+        { column_name: 'email', data_type: 'varchar(64)', ordinal_position: 3 },
+        { column_name: 'id',    data_type: 'bigint',      ordinal_position: 1 },
+        { column_name: 'name',  data_type: 'varchar(64)', ordinal_position: 2 },
+      ],
+    });
+    const model: ResultModel = {
+      kind: 'rows',
+      columns: ['object_name', 'object_details'],
+      rows: [{ object_name: 'users', object_details: details }],
+    };
+    expect(extractTables(model)).toEqual([
+      {
+        name: 'users',
+        columns: [
+          { name: 'id',    type: 'bigint' },
+          { name: 'name',  type: 'varchar(64)' },
+          { name: 'email', type: 'varchar(64)' },
+        ],
+      },
+    ]);
+  });
 });
 
 describe('extractKeys', () => {
