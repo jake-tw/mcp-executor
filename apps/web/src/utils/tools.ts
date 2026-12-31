@@ -91,7 +91,9 @@ function tablesFromRows(rows: Record<string, unknown>[]): TableInfo[] {
       }
     }
     if (tableName) {
-      const info = get(tableName);
+      const schemaName = str(row.schema_name) ?? str(row.table_schema) ?? str(row.TABLE_SCHEMA);
+      const displayName = schemaName ? `${schemaName}.${tableName}` : tableName;
+      const info = get(displayName);
       // MCP Toolbox format: columns are in a double-serialised `object_details` string.
       let rawCols: unknown = row.columns ?? row.fields ?? row.cols;
       if (!Array.isArray(rawCols) && typeof row.object_details === 'string') {

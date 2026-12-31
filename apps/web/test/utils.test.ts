@@ -97,6 +97,20 @@ describe('extractTables', () => {
       },
     ]);
   });
+
+  it('prefixes table name with schema_name when present (multi-database)', () => {
+    const mkRow = (schema: string, table: string) => ({
+      schema_name: schema,
+      object_name: table,
+      object_details: JSON.stringify({ columns: [{ column_name: 'id', data_type: 'bigint', ordinal_position: 1 }] }),
+    });
+    const model: ResultModel = {
+      kind: 'rows',
+      columns: ['schema_name', 'object_name', 'object_details'],
+      rows: [mkRow('db_a', 'users'), mkRow('db_b', 'users'), mkRow('db_a', 'orders')],
+    };
+    expect(extractTables(model).map((t) => t.name)).toEqual(['db_a.users', 'db_b.users', 'db_a.orders']);
+  });
 });
 
 describe('extractKeys', () => {
