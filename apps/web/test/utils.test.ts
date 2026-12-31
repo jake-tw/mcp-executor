@@ -60,6 +60,18 @@ describe('extractTables', () => {
       { name: 'orders', columns: [] },
     ]);
   });
+
+  it('extracts from MySQL SHOW TABLES rows (Tables_in_<db> key)', () => {
+    const showTables: ResultModel = {
+      kind: 'rows',
+      columns: ['Tables_in_hichat'],
+      rows: [{ Tables_in_hichat: 'users' }, { Tables_in_hichat: 'orders' }],
+    };
+    expect(extractTables(showTables)).toEqual([
+      { name: 'users', columns: [] },
+      { name: 'orders', columns: [] },
+    ]);
+  });
 });
 
 describe('extractKeys', () => {

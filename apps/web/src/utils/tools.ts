@@ -81,7 +81,15 @@ function tablesFromRows(rows: Record<string, unknown>[]): TableInfo[] {
   };
 
   for (const row of rows) {
-    const tableName = str(row.table_name) ?? str(row.TABLE_NAME) ?? str(row.table) ?? str(row.name);
+    let tableName = str(row.table_name) ?? str(row.TABLE_NAME) ?? str(row.table) ?? str(row.name);
+    // Fallback for MySQL `SHOW TABLES`, whose column name is the dynamic
+    // `Tables_in_<dbname>` key none of the names above can match.
+    if (!tableName) {
+      const lone = Object.values(row).find((v) => typeof v === 'string' && v !== '');
+      if (lone !== undefined && Object.values(row).filter((v) => v !== null && v !== undefined).length === 1) {
+        tableName = lone as string;
+      }
+    }
     if (tableName) {
       const info = get(tableName);
       const cols = toColumns(row.columns ?? row.fields ?? row.cols);
