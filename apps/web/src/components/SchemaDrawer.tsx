@@ -44,6 +44,9 @@ export function SchemaDrawer({ open, onClose, server, tool, onPick }: Props) {
     onPick(text);
   };
 
+  /** Quotes each dot segment so `db.table` inserts as `db`.`table`. */
+  const quoteIdentifier = (name: string) => name.split('.').map((p) => `\`${p}\``).join('.');
+
   return (
     <Drawer title="資料表結構" width={480} open={open} onClose={onClose} destroyOnHidden>
       {!tool ? (
@@ -71,7 +74,7 @@ export function SchemaDrawer({ open, onClose, server, tool, onPick }: Props) {
                   style={{ padding: 0 }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    pick(`\`${table.name}\``);
+                    pick(quoteIdentifier(table.name));
                   }}
                 >
                   插入
